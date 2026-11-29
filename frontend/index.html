@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f4f6fb">
+    <meta name="theme-color" content="#00B8A9">
     <title>ETF Lens | ETF 비교</title>
-    <link rel="stylesheet" href="/styles.css">
-    <script src="/app.js" defer></script>
+    <link rel="stylesheet" href="/styles.css?v=20261129-evidence-fullwidth-1">
+    <script src="/app.js?v=20261129-filter-badges-1" defer></script>
   </head>
   <body>
     <main class="page-shell">
@@ -16,9 +16,14 @@
       </header>
 
       <section class="intro" aria-labelledby="page-title">
-        <p class="eyebrow">국내주식 ETF 비교</p>
-        <h1 id="page-title">내 조건에 맞는 ETF 후보를 비교하세요</h1>
-        <p class="intro-copy">국내주식 ETF의 기준일 자료와 정량지표를 같은 기준으로 비교합니다. 결과는 투자 적합성이나 수익을 보장하지 않습니다.</p>
+        <div class="intro-title-group">
+          <p class="eyebrow">국내주식 ETF 비교</p>
+          <h1 id="page-title">내 조건에 맞는 <span class="title-accent">ETF 후보</span>를 비교하세요</h1>
+        </div>
+        <p class="intro-copy">
+          <span>국내주식 ETF의 기준일 자료와 정량지표를 같은 기준으로 비교합니다.</span>
+          <span>결과는 투자 적합성이나 수익을 보장하지 않습니다.</span>
+        </p>
       </section>
 
       <section class="form-card" aria-labelledby="form-title">
@@ -31,21 +36,31 @@
         </div>
 
         <form id="recommendation-form" novalidate>
-          <label class="field" for="investment-amount">
-            <span class="field-label">투자금</span>
-            <span class="input-wrap amount-wrap">
-              <input id="investment-amount" name="investment_amount" type="number" inputmode="numeric" min="1" step="1" placeholder="예: 1000000" required>
-              <span class="unit">원</span>
-            </span>
-            <span class="field-help">양의 정수 금액을 입력하세요.</span>
-          </label>
-
-          <label class="field" for="investment-period-id">
-            <span class="field-label">투자기간</span>
-            <select id="investment-period-id" name="investment_period_id" required>
-              <option value="">기간을 선택하세요</option>
-            </select>
-          </label>
+          <div class="criteria-column criteria-column-left">
+          <div class="field amount-field">
+            <div class="amount-heading">
+              <span class="field-label">투자금</span>
+              <span class="field-help">만원 단위로 입력합니다. 예: 100은 100만원입니다.</span>
+            </div>
+            <div class="amount-adjuster">
+              <button id="amount-decrease" class="amount-adjust-button" type="button" aria-label="투자금 줄이기">−</button>
+              <span class="input-wrap amount-wrap">
+                <input id="investment-amount" name="investment_amount" type="number" inputmode="numeric" min="1" step="1" placeholder="예: 100" required>
+                <span class="unit">만원</span>
+              </span>
+              <button id="amount-increase" class="amount-adjust-button" type="button" aria-label="투자금 늘리기">+</button>
+            </div>
+            <div class="amount-step-block">
+              <span class="step-label">증가 단위 · 만원</span>
+              <div class="amount-step-options" data-selected="1" role="group" aria-label="투자금 증가 단위">
+                <button class="amount-step-option is-selected" type="button" data-step="1" aria-pressed="true">1만</button>
+                <button class="amount-step-option" type="button" data-step="5" aria-pressed="false">5만</button>
+                <button class="amount-step-option" type="button" data-step="10" aria-pressed="false">10만</button>
+                <button class="amount-step-option" type="button" data-step="50" aria-pressed="false">50만</button>
+                <button class="amount-step-option" type="button" data-step="100" aria-pressed="false">100만</button>
+              </div>
+            </div>
+          </div>
 
           <label class="field" for="theme-id">
             <span class="field-label">산업/테마</span>
@@ -53,13 +68,18 @@
               <option value="">산업/테마를 선택하세요</option>
             </select>
           </label>
+          </div>
 
-          <label class="field" for="risk-profile-id">
-            <span class="field-label">투자성향</span>
-            <select id="risk-profile-id" name="risk_profile_id" required>
-              <option value="">투자성향을 선택하세요</option>
-            </select>
-          </label>
+          <div class="criteria-column criteria-column-right">
+          <div class="field">
+            <span id="investment-period-label" class="field-label">투자기간</span>
+            <div id="investment-period-control" class="segmented-control" role="radiogroup" aria-labelledby="investment-period-label"></div>
+          </div>
+          <div class="field">
+            <span id="risk-profile-label" class="field-label">투자성향</span>
+            <div id="risk-profile-control" class="segmented-control risk-segments" role="radiogroup" aria-labelledby="risk-profile-label"></div>
+          </div>
+          </div>
 
           <p class="catalog-note">예산은 KRX 기준일 종가의 1좌 가격으로 비교합니다. 수수료·세금·장중 가격은 포함하지 않습니다.</p>
           <button id="submit-button" class="submit-button" type="submit" disabled>

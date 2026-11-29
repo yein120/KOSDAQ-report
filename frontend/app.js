@@ -4,24 +4,50 @@ const apiPort = /^\d{1,5}$/.test(requestedApiPort) && Number(requestedApiPort) >
   : "8000";
 const API_BASE = `http://127.0.0.1:${apiPort}/api/v1`;
 
+const pageShell = document.querySelector(".page-shell");
 const form = document.querySelector("#recommendation-form");
 const submitButton = document.querySelector("#submit-button");
 const statusMessage = document.querySelector("#status-message");
 const resultsSection = document.querySelector("#results-section");
 const resultSummary = document.querySelector("#result-summary");
 const candidateList = document.querySelector("#candidate-list");
-const selects = {
-  investment_period_id: document.querySelector("#investment-period-id"),
-  theme_id: document.querySelector("#theme-id"),
-  risk_profile_id: document.querySelector("#risk-profile-id"),
+const investmentAmountInput = document.querySelector("#investment-amount");
+const amountStepButtons = [...document.querySelectorAll(".amount-step-option")];
+const segmentControls = {
+  investment_period_id: document.querySelector("#investment-period-control"),
+  risk_profile_id: document.querySelector("#risk-profile-control"),
 };
+const selects = { theme_id: document.querySelector("#theme-id") };
 let optionsVersion = null;
+let investmentAmountStep = 1;
 
 const numberFormatter = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 2 });
+const filterGuideItems = [
+  ["국내주식형", "공식 분류표에서 국내주식형으로 확인되고 승인된 제외 유형이 아닙니다."],
+  ["동일 기준일", "전체 자료의 최신 거래 기준일과 후보의 기준일이 같습니다."],
+  ["산업/테마", "공식 종목명 또는 기초지수명에서 선택한 테마의 키워드 근거를 찾았습니다."],
+  ["투자금 기준 1좌", "기준일 종가 기준 1좌 가격이 입력한 투자금 이하입니다."],
+  ["필수 지표", "필요한 가격 이력과 여섯 가지 정량 지표를 계산했습니다."],
+];
 
 function showStatus(state, message) {
   statusMessage.dataset.state = state;
-  statusMessage.textContent = message;
+  statusMessage.replaceChildren();
+  const statusText = document.createElement("p");
+  statusText.className = "status-copy";
+  statusText.textContent = message;
+  statusMessage.append(statusText);
+  if (state === "pending") {
+    const progress = document.createElement("div");
+    progress.className = "loading-track";
+    progress.setAttribute("role", "progressbar");
+    progress.setAttribute("aria-label", "ETF 후보 비교 진행 중");
+    progress.setAttribute("aria-valuetext", "자료 확인 및 지표 계산 중");
+    const indicator = document.createElement("span");
+    indicator.className = "loading-indicator";
+    progress.append(indicator);
+    statusMessage.append(progress);
+  }
   statusMessage.hidden = false;
 }
 
@@ -53,14 +79,48 @@ function addOptions(select, options) {
   }
 }
 
+function addSegmentOptions(container, name, options) {
+  for (const option of options) {
+    const label = document.createElement("label");
+    label.className = "segment-option";
+    label.dataset.value = option.id;
+    const input = document.createElement("input");
+    input.type = "radio";
+    input.name = name;
+    input.value = option.id;
+    input.required = true;
+    input.checked = container.childElementCount === 0;
+    addText(label, "span", "", option.label);
+    label.prepend(input);
+    input.addEventListener("change", () => {
+      container.dataset.selected = option.id;
+      for (const sibling of container.querySelectorAll(".segment-option")) {
+        sibling.classList.toggle("is-selected", sibling === label && input.checked);
+      }
+    });
+    container.append(label);
+    if (input.checked) {
+      container.dataset.selected = option.id;
+      label.classList.add("is-selected");
+    }
+  }
+}
+
+function selectedOptionLabel(name) {
+  const selectedSegment = form.querySelector(`input[name="${name}"]:checked`);
+  if (selectedSegment) return selectedSegment.closest("label")?.textContent.trim() || "";
+  return selects[name]?.selectedOptions[0]?.textContent || "";
+}
+
 async function loadOptions() {
   try {
     const response = await fetch(`${API_BASE}/options`);
     const catalog = await response.json();
     if (!response.ok) throw new Error("입력 선택지를 불러오지 못했습니다.");
-    addOptions(selects.investment_period_id, catalog.periods || []);
+    addSegmentOptions(segmentControls.investment_period_id, "investment_period_id", catalog.periods || []);
     addOptions(selects.theme_id, catalog.themes || []);
-    addOptions(selects.risk_profile_id, catalog.risk_profiles || []);
+    selects.theme_id.selectedIndex = 1;
+    addSegmentOptions(segmentControls.risk_profile_id, "risk_profile_id", catalog.risk_profiles || []);
     optionsVersion = catalog.options_version;
     submitButton.disabled = false;
   } catch {
@@ -111,16 +171,22 @@ function appendNaverMarkup(parent, value) {
 }
 
 function renderNews(newsPanel, resultId, candidate) {
+  const summary = document.createElement("summary");
+  summary.textContent = "네이버 뉴스 검색결과";
+  newsPanel.append(summary);
+
+  addText(newsPanel, "p", "news-policy-note", "검색 결과를 제공된 순서와 내용으로 표시합니다. ETF와 기사의 직접 관련성 판정은 제공하지 않습니다.");
   const button = document.createElement("button");
   button.className = "news-button";
   button.type = "button";
-  button.textContent = "네이버 뉴스 검색";
-  const status = addText(newsPanel, "p", "news-status", "뉴스를 조회하지 않았습니다.");
+  button.textContent = "다시 검색";
+  button.hidden = true;
+  const status = addText(newsPanel, "p", "news-status", "뉴스 검색을 준비하고 있습니다.");
   const list = addText(newsPanel, "div", "news-list", "");
-  newsPanel.append(button);
 
-  button.addEventListener("click", async () => {
+  const loadNews = async () => {
     button.disabled = true;
+    button.hidden = false;
     button.textContent = "검색 중…";
     status.textContent = "네이버 뉴스 검색결과를 불러오는 중입니다.";
     list.replaceChildren();
@@ -131,6 +197,7 @@ function renderNews(newsPanel, resultId, candidate) {
       if (!response.ok) throw new Error(validationMessage(body));
       if (body.status === "no_results") {
         status.textContent = `검색 결과 없음 · 서버 수신 ${formatLocalDateTime(body.received_at)}`;
+        newsPanel.dataset.loaded = "true";
         return;
       }
 
@@ -166,18 +233,26 @@ function renderNews(newsPanel, resultId, candidate) {
         article.append(links);
         list.append(article);
       }
+      newsPanel.dataset.loaded = "true";
     } catch (error) {
       status.textContent = error.message || "뉴스 검색에 실패했습니다. 잠시 후 다시 시도해 주세요.";
     } finally {
       button.disabled = false;
-      button.textContent = "네이버 뉴스 다시 검색";
+      button.textContent = newsPanel.dataset.loaded === "true" ? "다시 검색" : "다시 시도";
     }
+  };
+
+  button.addEventListener("click", loadNews);
+  newsPanel.append(button, status, list);
+  newsPanel.addEventListener("toggle", () => {
+    if (newsPanel.open && newsPanel.dataset.loaded !== "true" && !button.disabled) loadNews();
   });
 }
 
-function renderCandidate(candidate, resultId) {
+function renderCandidate(candidate, resultId, themeId) {
   const card = document.createElement("article");
   card.className = "candidate-card";
+  card.dataset.theme = themeId || "";
   const heading = document.createElement("div");
   heading.className = "candidate-heading";
   addText(heading, "span", "rank-badge", `#${candidate.rank}`);
@@ -193,15 +268,16 @@ function renderCandidate(candidate, resultId) {
   for (const metric of candidate.metrics || []) {
     const item = document.createElement("div");
     item.className = "metric-item";
+    item.dataset.metric = metric.id;
     addText(item, "dt", "", metric.label);
     addText(item, "dd", "", formatMetric(metric));
     metrics.append(item);
   }
   card.append(metrics);
 
-  const evidence = document.createElement("div");
+  const evidence = document.createElement("details");
   evidence.className = "evidence-block";
-  addText(evidence, "h4", "", "테마 매칭 근거");
+  addText(evidence, "summary", "", "테마 매칭 근거");
   for (const item of candidate.theme_evidence || []) {
     addText(evidence, "p", "evidence-line", `${item.field}: “${item.matched_text}” · 일치 키워드 ${item.matched_keyword}`);
   }
@@ -212,31 +288,34 @@ function renderCandidate(candidate, resultId) {
   for (const item of candidate.filter_results || []) {
     const row = document.createElement("li");
     row.dataset.passed = String(item.passed);
-    addText(row, "span", "filter-label", item.label);
-    addText(row, "span", "filter-reason", item.reason);
+    row.className = "filter-badge";
+    row.setAttribute("aria-label", `${item.label}: ${item.passed ? "통과" : "미통과"}`);
+    addText(row, "span", "filter-badge-state", item.passed ? "✓" : "!");
+    addText(row, "span", "filter-badge-label", item.label);
     filters.append(row);
   }
   card.append(filters);
 
-  const newsPanel = document.createElement("section");
+  const newsPanel = document.createElement("details");
   newsPanel.className = "news-panel";
-  addText(newsPanel, "h4", "", "네이버 뉴스 검색결과");
-  addText(newsPanel, "p", "news-policy-note", "검색 결과를 제공된 순서와 내용으로 표시합니다. ETF와 기사의 직접 관련성 판정은 제공하지 않습니다.");
   renderNews(newsPanel, resultId, candidate);
   card.append(newsPanel);
   return card;
 }
 
 function renderResult(result) {
+  pageShell.classList.add("has-results");
   resultsSection.hidden = false;
   resultSummary.replaceChildren();
   candidateList.replaceChildren();
+  resultSummary.classList.add("dashboard-overview");
   const resultStateLabels = {
     COMPLETED: "비교 완료",
     DATA_INSUFFICIENT: "자료 부족",
     NO_THEME_MATCH: "테마 매칭 후보 없음",
     NO_ELIGIBLE_CANDIDATES: "조건 충족 후보 없음",
   };
+  addText(resultSummary, "p", "dashboard-eyebrow", "ETF 추천 대시보드");
   addText(resultSummary, "p", "result-state", resultStateLabels[result.status] || "비교 불가");
   addText(resultSummary, "h2", "", result.message);
   addText(
@@ -247,9 +326,28 @@ function renderResult(result) {
   );
   addText(resultSummary, "p", "result-id", `결과 ID ${result.result_id} · 규칙 ${result.rule_version}`);
   if (result.request_summary) {
-    const labels = Object.values(selects).map((select) => select.selectedOptions[0]?.textContent || "");
-    addText(resultSummary, "p", "result-meta", `요청 조건 · ${numberFormatter.format(result.request_summary.investment_amount)}원 · ${labels.join(" · ")}`);
+    const summary = result.request_summary;
+    const criteria = addText(resultSummary, "div", "dashboard-criteria", "");
+    const theme = addText(criteria, "span", "criteria-chip", `테마 · ${selectedOptionLabel("theme_id") || "확인 불가"}`);
+    theme.dataset.theme = summary.theme_id || "";
+    const period = addText(criteria, "span", "criteria-chip", `기간 · ${selectedOptionLabel("investment_period_id") || "확인 불가"}`);
+    period.dataset.kind = "period";
+    const profile = addText(criteria, "span", "criteria-chip", `성향 · ${selectedOptionLabel("risk_profile_id") || "확인 불가"}`);
+    profile.dataset.profile = summary.risk_profile_id || "";
+    const budget = addText(criteria, "span", "criteria-chip", `투자금 · ${numberFormatter.format(summary.investment_amount)}원`);
+    budget.dataset.kind = "budget";
   }
+  const filterGuide = document.createElement("section");
+  filterGuide.className = "filter-guide";
+  addText(filterGuide, "h3", "filter-guide-title", "후보 필터 기준 · 카드의 뱃지로 통과 여부를 확인하세요");
+  const guideList = addText(filterGuide, "ul", "filter-guide-list", "");
+  for (const [label, description] of filterGuideItems) {
+    const item = document.createElement("li");
+    addText(item, "strong", "", label);
+    addText(item, "span", "", description);
+    guideList.append(item);
+  }
+  resultSummary.append(filterGuide);
   for (const reason of result.excluded_reasons || []) addText(resultSummary, "p", "excluded-note", reason);
   const missingCloseCount = result.data_quality?.missing_close_observation_count || 0;
   const affectedEtfCount = result.data_quality?.affected_etf_count || 0;
@@ -261,10 +359,32 @@ function renderResult(result) {
       `종가 누락 관측 ${missingCloseCount}건(${affectedEtfCount}개 ETF): 해당 날짜만 계산에서 제외했으며 가격을 보간하지 않았습니다.`,
     );
   }
-  for (const candidate of result.candidates || []) candidateList.append(renderCandidate(candidate, result.result_id));
+  for (const candidate of result.candidates || []) candidateList.append(renderCandidate(candidate, result.result_id, result.request_summary?.theme_id));
 }
 
 loadOptions();
+
+for (const button of amountStepButtons) {
+  button.addEventListener("click", () => {
+    investmentAmountStep = Number(button.dataset.step);
+    button.parentElement.dataset.selected = button.dataset.step;
+    for (const sibling of amountStepButtons) {
+      const selected = sibling === button;
+      sibling.classList.toggle("is-selected", selected);
+      sibling.setAttribute("aria-pressed", String(selected));
+    }
+  });
+}
+
+document.querySelector("#amount-decrease").addEventListener("click", () => {
+  const current = investmentAmountInput.value === "" ? 1 : Number(investmentAmountInput.value);
+  investmentAmountInput.value = String(Math.max(1, current - investmentAmountStep));
+});
+
+document.querySelector("#amount-increase").addEventListener("click", () => {
+  const current = investmentAmountInput.value === "" ? 0 : Number(investmentAmountInput.value);
+  investmentAmountInput.value = String(current + investmentAmountStep);
+});
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -276,11 +396,12 @@ form.addEventListener("submit", async (event) => {
   }
 
   const formData = new FormData(form);
-  const investmentAmount = Number(formData.get("investment_amount"));
-  if (!Number.isSafeInteger(investmentAmount) || investmentAmount <= 0) {
-    showStatus("error", "투자금은 0보다 큰 정수로 입력해 주세요.");
+  const investmentAmountManwon = Number(formData.get("investment_amount"));
+  if (!Number.isSafeInteger(investmentAmountManwon) || investmentAmountManwon <= 0 || investmentAmountManwon > Math.floor(Number.MAX_SAFE_INTEGER / 10000)) {
+    showStatus("error", "투자금은 만원 단위의 양의 정수로 입력해 주세요.");
     return;
   }
+  const investmentAmount = investmentAmountManwon * 10000;
 
   const payload = {
     investment_amount: investmentAmount,

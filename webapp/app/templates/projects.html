@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">PORTFOLIO</p><h1>프로젝트</h1><p class="page-subtitle">여러 프로젝트를 한곳에서 정리하고 진행 상태를 추적하세요.</p></div></div>
+<div class="content-grid projects-layout">
+  <section class="panel form-panel"><div class="panel-heading"><div><p class="eyebrow">NEW PROJECT</p><h2>프로젝트 만들기</h2></div><span class="form-step">01</span></div>
+    <form id="project-form" class="stack-form">
+      <label>프로젝트 이름 <span class="required-mark">*</span><input name="name" maxlength="200" placeholder="예: 웹사이트 개편" required></label>
+      <label>설명 <span class="optional-label">선택</span><textarea name="description" rows="4" maxlength="2000" placeholder="프로젝트 목표나 간단한 메모를 적어주세요."></textarea></label>
+      <button class="button button-primary button-full" type="submit">프로젝트 생성 <span>→</span></button>
+    </form>
+    <p class="form-hint"><span class="hint-icon">i</span>프로젝트는 이 기기의 SQLite 데이터베이스에 저장됩니다.</p>
+  </section>
+  <section class="panel list-panel"><div class="panel-heading"><div><p class="eyebrow">ALL PROJECTS</p><h2>내 프로젝트 <span class="inline-count" id="projects-count">0</span></h2></div><div class="search-box"><span>⌕</span><input id="project-search" type="search" placeholder="프로젝트 찾기" aria-label="프로젝트 검색"></div></div>
+    <div id="projects-list" class="projects-list"><div class="skeleton-line"></div></div>
+  </section>
+</div>
+{% endblock %}

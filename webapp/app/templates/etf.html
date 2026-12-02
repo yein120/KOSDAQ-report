@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>{{ page_title }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/etf.css') }}">
+    <script src="{{ url_for('static', path='/js/etf.js') }}" defer></script>
+  </head>
+  <body>
+    <div class="etf-shell">
+      <header class="etf-topbar">
+        <a class="etf-brand" href="/etf"><span class="brand-symbol">E</span><span>ETF 인사이트</span></a>
+        <nav aria-label="서비스 메뉴"><a class="active" href="/etf">후보 분석</a><a href="/docs">API 문서</a><a href="/workspace">프로젝트 관리 앱</a></nav>
+      </header>
+
+      <main>
+        <section class="hero">
+          <div>
+            <p class="eyebrow">DOMESTIC EQUITY ETF</p>
+            <h1>근거가 확인된 결과만<br><span>추천 목록에 올립니다.</span></h1>
+            <p class="hero-copy">V1 후보·상품 뉴스·편입기업 위험 분석을 단계별로 제공합니다. 공식 데이터와 계산 기준이 준비되지 않은 분석은 실행하지 않습니다.</p>
+          </div>
+          <div class="hero-status" id="overall-status" role="status" aria-live="polite">
+            <span class="status-dot"></span><span>서비스 상태 확인 중</span>
+          </div>
+        </section>
+
+        <section class="notice-panel" aria-labelledby="notice-title">
+          <div class="notice-icon">!</div>
+          <div><h2 id="notice-title">현재 추천 계산은 비활성화되어 있습니다</h2>
+            <p>V1 추천 계산기와 공식 데이터 연결이 아직 구현되지 않았습니다. 확인하지 않은 후보나 예시 데이터를 실제 추천처럼 보여주지 않습니다.</p>
+          </div>
+          <span class="blocked-pill">추천 실행 안 함</span>
+        </section>
+
+        <section class="section-heading">
+          <div><p class="eyebrow">INPUT CONTRACT</p><h2>V1 추천 입력</h2></div>
+          <span class="muted-label">필수 입력 2개</span>
+        </section>
+        <section class="input-grid">
+          <label class="input-card">
+            <span class="input-label">산업 · 테마</span>
+            <select disabled aria-describedby="catalog-note"><option>승인된 선택지 목록을 사용할 수 없습니다</option></select>
+            <small id="catalog-note">목록과 ID가 확정되기 전 임의 선택지를 노출하지 않습니다.</small>
+          </label>
+          <label class="input-card">
+            <span class="input-label">투자성향</span>
+            <select disabled aria-describedby="profile-note"><option>승인된 선택지 목록을 사용할 수 없습니다</option></select>
+            <small id="profile-note">성향 단계와 필터 기준이 확정되기 전 선택을 받지 않습니다.</small>
+          </label>
+          <button class="run-button" type="button" disabled>추천 기준 준비 후 이용 가능</button>
+        </section>
+
+        <section class="section-heading stages-heading">
+          <div><p class="eyebrow">ANALYSIS STATUS</p><h2>버전별 준비 상태</h2></div>
+          <span class="as-of" id="checked-at">상태 조회 중</span>
+        </section>
+        <section class="stage-grid" id="stage-grid" aria-live="polite">
+          <article class="stage-card loading-card"><span class="loading-bar"></span><span class="loading-bar short"></span></article>
+          <article class="stage-card loading-card"><span class="loading-bar"></span><span class="loading-bar short"></span></article>
+          <article class="stage-card loading-card"><span class="loading-bar"></span><span class="loading-bar short"></span></article>
+        </section>
+
+        <section class="section-heading config-heading">
+          <div><p class="eyebrow">BACKEND CONFIGURATION</p><h2>API 키 설정</h2></div>
+          <span class="muted-label">키 값은 화면에 표시하지 않습니다</span>
+        </section>
+        <section class="config-panel">
+          <div class="config-copy">
+            <h3>키는 서버의 환경 파일에 입력해 주세요</h3>
+            <p><code>webapp/.env</code> 파일에서 각 항목의 빈 값에 키를 입력하고 서버를 다시 시작합니다. 브라우저에서는 키를 입력하거나 전달하지 않습니다.</p>
+            <p class="config-warning">키가 입력되어도 공급자 명세·계정 권한·호출 한도·이용 조건 검증과 실제 연동 구현이 끝나기 전에는 분석을 활성화하지 않습니다.</p>
+          </div>
+          <div class="credential-list" id="credential-list" aria-live="polite">
+            <div class="credential-row"><code>KRX_AUTH_KEY</code><span>상태 확인 중</span></div>
+            <div class="credential-row"><code>NEWS_API_KEY</code><span>상태 확인 중</span></div>
+            <div class="credential-row"><code>DECISIONS_API_KEY</code><span>상태 확인 중</span></div>
+            <div class="credential-row"><code>COMPANY_DATA_API_KEY</code><span>상태 확인 중</span></div>
+          </div>
+        </section>
+
+        <section class="principles">
+          <div><span class="principle-number">01</span><strong>공식 관계부터 확인</strong><p>상품명이나 뉴스만으로 ETF 편입기업을 추정하지 않습니다.</p></div>
+          <div><span class="principle-number">02</span><strong>부분 분석은 추천에서 제외</strong><p>V2-B는 전체 구성과 모든 기업 분석이 완료된 후보만 추천 목록에 포함합니다.</p></div>
+          <div><span class="principle-number">03</span><strong>근거와 계산을 분리</strong><p>판정은 입력 근거에 연결하고 수치 계산은 승인된 규칙으로 처리합니다.</p></div>
+        </section>
+      </main>
+
+      <footer class="etf-footer"><span>ETF 인사이트 · 데이터 연결 상태</span><span>기준 미확인 결과는 추천에 포함하지 않습니다.</span></footer>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">OVERVIEW</p><h1>좋은 하루예요<span class="heading-period">.</span></h1><p class="page-subtitle">프로젝트의 흐름과 오늘 집중할 작업을 확인하세요.</p></div>
+  <a class="button button-primary" href="/tasks">＋ 작업 추가</a>
+</div>
+<div class="metric-grid" id="dashboard-metrics">
+  <article class="metric-card metric-card-ink"><div class="metric-top"><span>전체 작업</span><span class="metric-icon">☷</span></div><strong class="metric-value" data-metric="total_tasks">—</strong><div class="metric-foot"><span id="project-count">프로젝트 —개</span><span class="metric-foot-label">전체 프로젝트</span></div></article>
+  <article class="metric-card"><div class="metric-top"><span>진행 중</span><span class="metric-icon icon-blue">◷</span></div><strong class="metric-value" data-metric="in_progress_tasks">—</strong><div class="metric-foot"><span class="metric-accent blue-text" data-metric="progress_percent">—%</span><span class="metric-foot-label">진행률</span></div></article>
+  <article class="metric-card"><div class="metric-top"><span>완료</span><span class="metric-icon icon-green">✓</span></div><strong class="metric-value" data-metric="completed_tasks">—</strong><div class="metric-foot"><span class="metric-accent green-text" data-metric="completion_percent">—%</span><span class="metric-foot-label">완료율</span></div></article>
+  <article class="metric-card"><div class="metric-top"><span>주의 필요</span><span class="metric-icon icon-red">!</span></div><strong class="metric-value"><span data-metric="late_count">—</span><small class="metric-unit">지연</small></strong><div class="metric-foot"><span class="metric-accent orange-text" data-metric="due_soon_count">—</span><span class="metric-foot-label">3일 내 마감</span></div></article>
+</div>
+
+<div class="content-grid dashboard-grid">
+  <section class="panel project-panel">
+    <div class="panel-heading"><div><p class="eyebrow">YOUR WORK</p><h2>프로젝트 현황</h2></div><a class="text-link" href="/projects">모두 보기 <span>→</span></a></div>
+    <div id="dashboard-projects" class="project-summary-list"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+  </section>
+  <section class="panel focus-panel">
+    <div class="panel-heading"><div><p class="eyebrow">NEEDS ATTENTION</p><h2>확인이 필요한 작업</h2></div><span class="counter-pill" id="attention-count">0</span></div>
+    <div class="attention-tabs" role="tablist"><button class="attention-tab active" data-attention-tab="late">지연 <span id="late-tab-count">0</span></button><button class="attention-tab" data-attention-tab="due">마감 임박 <span id="due-tab-count">0</span></button></div>
+    <div id="attention-list" class="attention-list"></div>
+  </section>
+</div>
+<section class="panel recent-panel"><div class="panel-heading"><div><p class="eyebrow">QUICK ACCESS</p><h2>프로젝트 바로가기</h2></div><a class="text-link" href="/projects">프로젝트 만들기 <span>→</span></a></div><div id="quick-projects" class="quick-project-grid"></div></section>
+{% endblock %}

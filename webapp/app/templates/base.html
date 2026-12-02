@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7f9">
+    <title>{{ title }} · 플로우데스크</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/app.css') }}">
+    <script src="{{ url_for('static', path='/js/app.js') }}" defer></script>
+  </head>
+  <body data-page="{{ page }}">
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="/workspace" aria-label="플로우데스크 홈">
+          <span class="brand-mark">f</span><span>flowdesk</span>
+        </a>
+        <div class="workspace-label">WORKSPACE</div>
+        <nav class="main-nav" aria-label="주 메뉴">
+          <a href="/workspace" class="nav-link {% if page == 'dashboard' %}active{% endif %}"><span class="nav-icon">◫</span>대시보드</a>
+          <a href="/projects" class="nav-link {% if page == 'projects' %}active{% endif %}"><span class="nav-icon">▦</span>프로젝트</a>
+          <a href="/tasks" class="nav-link {% if page == 'tasks' %}active{% endif %}"><span class="nav-icon">☷</span>작업</a>
+          <a href="/schedule" class="nav-link {% if page == 'schedule' %}active{% endif %}"><span class="nav-icon">▤</span>일정</a>
+          <a href="/etf" class="nav-link {% if page == 'etf' %}active{% endif %}"><span class="nav-icon">⌁</span>ETF 후보 분석</a>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="local-status"><span class="status-dot"></span><span>로컬 데이터 저장 중</span></div>
+          <div class="profile"><span class="avatar">PM</span><span><strong>내 워크스페이스</strong><small>개인 프로젝트</small></span></div>
+        </div>
+      </aside>
+
+      <main class="main-area">
+        <header class="topbar">
+          <div class="breadcrumbs"><span>워크스페이스</span><span class="crumb-separator">/</span><strong>{{ title }}</strong></div>
+          <div class="topbar-actions"><span class="today-label" id="today-label"></span><a class="button button-primary button-small" href="/projects">＋ 새 프로젝트</a></div>
+        </header>
+        <div id="toast-region" class="toast-region" aria-live="polite"></div>
+        <section class="page-content">
+          {% block content %}{% endblock %}
+        </section>
+        <footer class="app-footer"><span>Flowdesk · 프로젝트 운영을 한눈에</span><span>로컬 워크스페이스</span></footer>
+      </main>
+    </div>
+  </body>
+</html>

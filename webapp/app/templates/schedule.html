@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">TIMELINE</p><h1>일정</h1><p class="page-subtitle">프로젝트의 작업 기간과 일정 위험을 확인하세요.</p></div><div class="heading-project-select"><label for="schedule-project-select">프로젝트</label><select id="schedule-project-select"><option value="">프로젝트 선택</option></select></div></div>
+<section class="panel schedule-panel"><div class="panel-heading schedule-heading"><div><p class="eyebrow">PROJECT SCHEDULE</p><h2 id="schedule-project-name">작업 타임라인</h2></div><div class="legend"><span><i class="legend-dot red"></i>지연</span><span><i class="legend-dot orange"></i>마감 임박</span><span><i class="legend-dot blue"></i>진행 중</span><span><i class="legend-dot gray"></i>대기/완료</span></div></div>
+  <div id="schedule-list" class="schedule-list"><div class="empty-state"><span class="empty-illustration">▤</span><strong>프로젝트를 선택해 주세요</strong><p>선택한 프로젝트의 작업 일정을 표시합니다.</p></div></div>
+</section>
+{% endblock %}

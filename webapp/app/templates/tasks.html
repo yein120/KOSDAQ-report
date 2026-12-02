@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">TASK MANAGEMENT</p><h1>작업</h1><p class="page-subtitle">작업을 등록하고 담당자와 일정을 관리하세요.</p></div><div class="heading-project-select"><label for="task-project-select">프로젝트</label><select id="task-project-select"><option value="">프로젝트 선택</option></select></div></div>
+<div class="content-grid tasks-layout">
+  <section class="panel form-panel task-form-panel"><div class="panel-heading"><div><p class="eyebrow" id="task-form-eyebrow">NEW TASK</p><h2 id="task-form-title">작업 추가</h2></div><span class="form-step">02</span></div>
+    <form id="task-form" class="stack-form">
+      <label>작업 제목 <span class="required-mark">*</span><input name="title" maxlength="200" placeholder="예: 화면 구성안 작성" required></label>
+      <label>설명 <span class="optional-label">선택</span><textarea name="description" rows="3" maxlength="4000" placeholder="작업 내용을 간단히 적어주세요."></textarea></label>
+      <div class="form-row"><label>담당자<input name="assignee" maxlength="120" placeholder="이름 입력"></label><label>우선순위<select name="priority" required><option>Must</option><option>Should</option><option>Could</option><option>Won't</option></select></label></div>
+      <div class="form-row"><label>시작일 <span class="required-mark">*</span><input name="start_date" type="date" required></label><label>마감일 <span class="required-mark">*</span><input name="due_date" type="date" required></label></div>
+      <label>상태<select name="status"><option value="todo">대기</option><option value="in_progress">진행 중</option><option value="done">완료</option></select></label>
+      <div class="form-actions"><button class="button button-primary button-full" id="task-submit" type="submit">작업 저장 <span>→</span></button><button class="button button-quiet button-full hidden" id="task-cancel-edit" type="button">수정 취소</button></div>
+    </form>
+    <div class="form-hint"><span class="hint-icon">i</span>같은 담당자의 기간이 겹치면 저장 후 경고합니다.</div>
+  </section>
+  <section class="panel task-list-panel"><div class="panel-heading"><div><p class="eyebrow">TASK BOARD</p><h2 id="selected-project-name">작업 목록</h2></div><div class="list-tools"><span class="inline-count" id="task-count">0</span><select id="task-filter" aria-label="작업 상태 필터"><option value="all">전체 상태</option><option value="todo">대기</option><option value="in_progress">진행 중</option><option value="done">완료</option></select></div></div>
+    <div id="tasks-list" class="tasks-list"><div class="empty-state"><span class="empty-illustration">☷</span><strong>프로젝트를 선택해 주세요</strong><p>프로젝트를 선택하면 등록된 작업을 볼 수 있습니다.</p></div></div>
+  </section>
+</div>
+{% endblock %}

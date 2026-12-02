@@ -1,0 +1,13 @@
+{
+  "name": "finance-report-v3",
+  "private": true,
+  "scripts": {
+    "backend": "node backend/server.mjs",
+    "frontend": "node frontend/server.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@langchain/core": "^1.5.1",
+    "@langchain/langgraph": "^1.7.5"
+  }
+}

@@ -11,6 +11,7 @@ from app.core.config import (
     naver_api_hub_key,
     naver_api_hub_key_id,
     naver_news_timeout_seconds,
+    get_setting,
 )
 
 
@@ -33,12 +34,15 @@ class NaverNewsError(Exception):
 
 class NaverNewsClient:
     def search(self, query: str) -> dict[str, Any]:
-        key_id = naver_api_hub_key_id()
-        key = naver_api_hub_key()
+        hub_id, hub_key = get_setting("NAVER_API_HUB_KEY_ID"), get_setting("NAVER_API_HUB_KEY")
+        if hub_id or hub_key:
+            key_id, key = hub_id, hub_key
+        else:
+            key_id, key = naver_api_hub_key_id(), naver_api_hub_key()
         if not key_id or not key:
             raise NaverNewsError(
                 "NAVER_CREDENTIALS_MISSING",
-                "NAVER API HUB 키를 backend/.env에 설정해 주세요.",
+                "NAVER API HUB 인증정보 한 쌍을 backend/.env에 설정해 주세요. NAVER_API_HUB_KEY_ID/KEY 또는 NAVER_CLIENT_ID/SECRET 이름을 사용할 수 있습니다.",
                 status_code=503,
             )
 

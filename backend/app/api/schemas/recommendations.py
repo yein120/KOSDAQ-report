@@ -2,26 +2,23 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class RecommendationRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
-    investment_amount: Annotated[int, Field(gt=0)]
-    options_version: Literal["v1.0.0"]
-    investment_period_id: Literal["1y", "3y", "5y"]
-    theme_id: Literal[
-        "semiconductor",
-        "secondary_battery",
-        "automotive",
-        "finance",
-        "bio_healthcare",
-        "ai_robotics",
-        "k_content",
-        "eco_friendly",
-    ]
+    options_version: Literal["v2.0.0"]
+    theme_ids: Annotated[list[str], Field(max_length=40)] = Field(default_factory=list)
     risk_profile_id: Literal["conservative", "balanced", "growth", "aggressive"]
+
+    @field_validator("theme_ids")
+    @classmethod
+    def validate_categories(cls, values: list[str]) -> list[str]:
+        from app.core.taxonomy import CATEGORY_IDS
+        if any(value not in CATEGORY_IDS for value in values):
+            raise ValueError("지원하지 않는 분류입니다.")
+        return list(dict.fromkeys(values))
 
 
 RecommendationValidationRequest = RecommendationRequest
@@ -53,6 +50,14 @@ class FilterResult(BaseModel):
     reason: str
 
 
+class CumulativeReturn(BaseModel):
+    months: Literal[1, 3, 6, 9, 12]
+    value: float | None
+    start_date: str | None
+    end_date: str
+    status: Literal["available", "insufficient_history"]
+
+
 class CandidateResult(BaseModel):
     rank: int
     etf_code: str
@@ -62,6 +67,9 @@ class CandidateResult(BaseModel):
     metrics: list[MetricValue]
     theme_evidence: list[ThemeEvidence]
     filter_results: list[FilterResult]
+    categories: list[str] = Field(default_factory=list)
+    latest_price: float | None = None
+    cumulative_returns: list[CumulativeReturn] = Field(default_factory=list)
 
 
 class RecommendationResult(BaseModel):

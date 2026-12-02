@@ -165,7 +165,15 @@ V2-A 요구사항 다음 미사용 번호로 `R-33~R-49`, `T-33~T-49`, `D-19~D-3
 
 ## 8. V3 전달값·상태 계약
 
-각 V2-B 실행은 `v1_result_id`, `v2a_run_id/status`, `candidate_id`, `official_product_name`, `holdings_snapshot_id/as_of/source`, `asset_id/entity_id`, `entity_type`, `weight`, `company_metric_ids`, `article_ids/event_ids`, `risk_assessment_id`, `risk_score/level`(승인 시에만), `evidence_ids`, `data_completeness`, `analyzed_weight`, `unanalyzed_weight`, `collection_time`, `policy_version`, `decision_version`, `calculation_version`, `recommendation_eligibility`, `excluded_reasons`를 전달한다. 추천 가능일 때만 `unanalyzed_weight=0`, 미분류=0, 필수 오류=0이어야 한다. 제외 후보의 상태는 V3에서 추천 근거로 승격하지 않는다.
+연계 필드와 버전 정책의 단일 기준은 [`v1-v2b-v3-handoff-v2.json`](v1-v2b-v3-handoff-v2.json)이다. 현재 V1 화면은 `options_version= v2.0.0`, `rule_version=v2.0.0`을 반환한다. `investment_amount`와 `investment_period_id`는 제거됐고, `theme_id`는 `theme_ids[]`로 바뀌었다. 빈 배열은 전체 ETF, 여러 ID는 합집합이다. 후보의 안정된 참조 키는 `(v1_result_id, etf_code)`이며 화면의 V1 결과는 `GET /api/v1/recommendations/{result_id}`에서 읽는다.
+
+V1 후보 전달에는 순위·상대 점수·지표·분류·분류 근거·1/3/6/9/12개월 누적 가격수익률 및 관측일·자료 품질·버전을 보존한다. 가격수익률은 분배금 재투자·세금·수수료를 포함하는 총수익률이 아니다. `categories[]`는 상품명/기초지수 키워드 다중 분류이므로 공식 편입기업의 업종이나 구성종목 자료로 해석하지 않는다. V1/V2-A의 ETF 상품명 뉴스 최대 3건은 기업 ID와 연결된 회사 뉴스/공시 근거를 대체하지 않는다. V2-A 뉴스는 현재 실시간 비저장 응답이라, V3가 재현 근거로 쓰려면 별도 V2-A 실행 ID·보관 정책을 먼저 정해야 한다.
+
+V2-B는 `v1_result_id`로 V1 결과를 읽기 전용 조회하고 원래 후보·순위·점수·조건을 변경하지 않는다. 기존 전달 필드에 구성 기준일/출처/스냅샷 ID, `assets[]`의 공식 자산 ID·기업 ID·유형·비중, 기업 지표/뉴스/사건/위험평가 ID, 자료 완전성, 분석·미분석 비중, 정책·계산 버전, 추천 가능 여부와 제외 사유를 추가한다. 위험 점수·등급은 승인된 계산 정책이 존재할 때만 전달한다. 필수 근거가 없거나 전량 분석하지 못한 후보는 `excluded`로 남기며 V3의 적합 후보로 승격하지 않는다.
+
+V3 입력은 `v1_result_id`와 선택적인 `v2b_run_id`다. V3는 ID를 사용해 원본 결과를 다시 읽고 `theme_ids[]`, `risk_profile_id`, 기준일·자료 버전, 가격수익률/지표, 완성된 V2-B 위험·근거·제외 상태를 대조한다. 현재 화면에는 투자금/투자기간 입력이 없으므로 V3가 해당 조건을 가정하거나 재구성하면 안 된다. 각 결론은 `supporting_evidence_ids`, 일치/불일치 조건, 한계, 추가 조사 필요 여부와 함께 기록한다. 허용 상태는 `supported`, `mixed`, `insufficient_evidence`, `excluded`다. V1 상대 점수만으로 개인 적합성을 확정하지 않으며, 미분석·제외 후보는 적합 판정에 쓰지 않는다.
+
+현재 구현 경계: V1 결과 API와 뉴스 API만 구현되어 있다. V2-B 실행 API·저장소와 V3 워크플로는 미구현이므로, 이 문서와 계약 파일은 연결 사양이며 이미 화면 간 자동 전달이 되는 것으로 설명하지 않는다.
 
 ## 9. 고정자료/실 API 검증 계획
 
@@ -174,7 +182,7 @@ V2-A 요구사항 다음 미사용 번호로 `R-33~R-49`, `T-33~T-49`, `D-19~D-3
 | T-33~T-37 | 공식편입 누락/동명기업/비중합계/비기업·미분류 자산 처리 | 미실행 |
 | T-38~T-43 | 재무제표 품질·지표 단위·결측·업종 부적합·기사 근거·사건 중복·점수 재현 | 미실행 |
 | T-44~T-47 | 비중 요약·부분/불완전 분석 제외·V1/V2-A 보존 | 미실행 |
-| T-48~T-49 | 키/원문 권한·보관 검토·V3 계약 필드 | 미실행 |
+| T-48~T-49 | 키/원문 권한·보관 검토·[`v1-v2b-v3-handoff-v2.json`](v1-v2b-v3-handoff-v2.json) 필드/버전 호환 | 미실행 |
 | T-50 | 주식별 주가-재무자료 경고, 기준일·산식·임계값 검증 | 미실행 |
 
 실제 API 검증은 공식 필드·권한·약관 확인 후 소수 승인 대상만 호출하고 응답 기준일·출처·호출량을 기록한다. 고정 fixture 또는 목업 결과를 실제 데이터 검증으로 표시하지 않는다.

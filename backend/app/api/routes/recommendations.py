@@ -26,6 +26,17 @@ def options() -> dict[str, object]:
     return get_catalog()
 
 
+@router.get("/universe", summary="KRX 전체 ETF의 분류별 개수")
+def universe() -> dict[str, object]:
+    try:
+        return recommendation_service.universe()
+    except KRXProviderError as exc:
+        raise HTTPException(
+            status_code=503 if exc.code == "KRX_CREDENTIALS_MISSING" else 502,
+            detail={"code": exc.code, "message": exc.message, "retryable": exc.retryable},
+        ) from None
+
+
 @router.post(
     "/recommendations/validate",
     response_model=RecommendationValidationResponse,

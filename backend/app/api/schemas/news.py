@@ -39,3 +39,19 @@ class CandidateNewsResponse(BaseModel):
     received_at: datetime
     total: int
     items: list[NewsArticle]
+
+
+class KOSDAQStockNewsResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    stock_code: str
+    official_name: str
+    dart_corp_code: str | None = None
+    dart_identity_status: Literal["matched", "not_found", "not_configured", "temporarily_unavailable", "invalid_stock_code"] = "not_configured"
+    status: Literal["completed", "no_results"]
+    provider: Literal["NAVER_API_HUB"] = "NAVER_API_HUB"
+    last_build_date: str | None
+    received_at: datetime
+    total: int
+    items: list[NewsArticle]
+

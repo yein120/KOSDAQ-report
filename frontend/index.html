@@ -1,105 +1,71 @@
 <!doctype html>
 <html lang="ko">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#00B8A9">
-    <title>ETF Lens | ETF 비교</title>
-    <link rel="stylesheet" href="/styles.css?v=20261129-evidence-fullwidth-1">
-    <script src="/app.js?v=20261129-filter-badges-1" defer></script>
-  </head>
-  <body>
-    <main class="page-shell">
-      <header class="page-header">
-        <a class="brand" href="/" aria-label="ETF Lens 홈">ETF <span>Lens</span></a>
-        <span class="version-tag">V1 · 정량 비교</span>
-      </header>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10263d">
+  <meta name="description" content="코스닥 상장 종목을 산업별로 탐색하고 선택해 보세요.">
+  <title>KOSDAQ Lens · 산업별 기업 탐색</title>
+  <link rel="stylesheet" href="/kosdaq-v1.css?v=20261202-compact-1">
+  <script src="/kosdaq-v1.js?v=20261202-compact-1" defer></script>
+</head>
+<body class="home-page">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="KOSDAQ Lens 첫 화면"><span class="brand-mark">K</span><span>KOSDAQ <strong>Lens</strong></span></a>
+      <span class="topbar-caption">INDUSTRY & COMPANY EXPLORER</span>
+      <span class="source-label">KRX + KIND · V1</span>
+    </div>
+  </header>
 
-      <section class="intro" aria-labelledby="page-title">
-        <div class="intro-title-group">
-          <p class="eyebrow">국내주식 ETF 비교</p>
-          <h1 id="page-title">내 조건에 맞는 <span class="title-accent">ETF 후보</span>를 비교하세요</h1>
+  <main class="page-shell">
+    <section class="catalog-hero" aria-labelledby="catalog-title">
+      <div class="catalog-hero-copy">
+        <p class="eyebrow">KOSDAQ INDUSTRY DIRECTORY</p>
+        <h1 id="catalog-title">코스닥 산업별 종목 탐색</h1>
+        <p>공식 상장법인 업종을 화면용 산업 대분류로 묶어 종목을 찾고 선택합니다.</p>
+      </div>
+      <div class="catalog-date"><span>종목 기준일</span><strong id="as-of-date">확인 중</strong><small id="source-state">KRX·KIND 자료 불러오는 중</small></div>
+    </section>
+
+    <section class="explore-section" aria-labelledby="explore-title">
+      <div class="section-title-row">
+        <div><p class="eyebrow">INDUSTRY & COMPANY</p><h2 id="explore-title">산업별 기업 탐색</h2><p class="muted">산업을 여러 개 선택하고 기업을 반복해서 추가할 수 있습니다.</p></div>
+        <div class="universe-count"><strong id="stock-total">—</strong><span>종목</span></div>
+      </div>
+      <div class="explore-layout">
+        <aside class="industry-sidebar panel">
+          <div class="panel-title-row"><h3>산업 대분류</h3><button id="clear-industries" class="quiet-button" type="button">초기화</button></div>
+          <div id="industry-list" class="industry-list"><p class="muted">분류 불러오는 중</p></div>
+          <p id="industry-note" class="panel-note">산업 분류 출처와 기준일을 함께 확인합니다.</p>
+        </aside>
+        <div class="company-panel panel">
+          <div class="company-toolbar">
+            <div><h3>해당 산업 종목</h3><p id="stock-list-meta" class="muted">기준일 종목 목록</p></div>
+            <label class="search-box"><span aria-hidden="true">⌕</span><input id="stock-search" type="search" placeholder="기업명 또는 종목코드" aria-label="기업 검색"></label>
+          </div>
+          <div id="company-groups" class="company-groups"><p class="muted">종목 목록 불러오는 중</p></div>
+          <p id="no-company-match" class="empty-message" hidden>검색 조건에 맞는 종목이 없습니다.</p>
         </div>
-        <p class="intro-copy">
-          <span>국내주식 ETF의 기준일 자료와 정량지표를 같은 기준으로 비교합니다.</span>
-          <span>결과는 투자 적합성이나 수익을 보장하지 않습니다.</span>
-        </p>
-      </section>
+      </div>
+    </section>
 
-      <section class="form-card" aria-labelledby="form-title">
-        <div class="card-heading">
-          <div>
-            <p class="eyebrow">조건 입력</p>
-            <h2 id="form-title">추천 조건</h2>
-          </div>
-          <span class="required-note">모든 항목 필수</span>
-        </div>
+    <section class="selection-panel panel" aria-labelledby="selection-title">
+      <div class="panel-title-row"><div><p class="eyebrow">YOUR SELECTION</p><h2 id="selection-title">선택한 기업</h2><p class="muted">같은 종목을 여러 번 추가할 수 있습니다. 반복 선택은 관심 표시 횟수로 기록되며 추천 점수에 가중하지 않습니다.</p></div><button id="clear-stocks" class="quiet-button" type="button">선택 비우기</button></div>
+      <div id="selected-stocks" class="selected-stocks"><span class="empty-selection">아직 선택한 기업이 없습니다.</span></div>
+      <div class="selection-counts"><span id="selected-count">0개 선택</span><span id="unique-count">고유 종목 0개</span></div>
+    </section>
 
-        <form id="recommendation-form" novalidate>
-          <div class="criteria-column criteria-column-left">
-          <div class="field amount-field">
-            <div class="amount-heading">
-              <span class="field-label">투자금</span>
-              <span class="field-help">만원 단위로 입력합니다. 예: 100은 100만원입니다.</span>
-            </div>
-            <div class="amount-adjuster">
-              <button id="amount-decrease" class="amount-adjust-button" type="button" aria-label="투자금 줄이기">−</button>
-              <span class="input-wrap amount-wrap">
-                <input id="investment-amount" name="investment_amount" type="number" inputmode="numeric" min="1" step="1" placeholder="예: 100" required>
-                <span class="unit">만원</span>
-              </span>
-              <button id="amount-increase" class="amount-adjust-button" type="button" aria-label="투자금 늘리기">+</button>
-            </div>
-            <div class="amount-step-block">
-              <span class="step-label">증가 단위 · 만원</span>
-              <div class="amount-step-options" data-selected="1" role="group" aria-label="투자금 증가 단위">
-                <button class="amount-step-option is-selected" type="button" data-step="1" aria-pressed="true">1만</button>
-                <button class="amount-step-option" type="button" data-step="5" aria-pressed="false">5만</button>
-                <button class="amount-step-option" type="button" data-step="10" aria-pressed="false">10만</button>
-                <button class="amount-step-option" type="button" data-step="50" aria-pressed="false">50만</button>
-                <button class="amount-step-option" type="button" data-step="100" aria-pressed="false">100만</button>
-              </div>
-            </div>
-          </div>
+    <section class="profile-section panel" aria-labelledby="profile-title">
+      <div class="section-title-row"><div><p class="eyebrow">RECOMMENDATION PROFILE</p><h2 id="profile-title">투자성향</h2><p class="muted">안정형·균형형·성장형·적극형 중 선택하세요. 성향마다 가격 안정성·수익률·거래량 비중이 다릅니다.</p></div></div>
+      <div id="profile-list" class="profile-list"><p class="muted">투자성향 불러오는 중</p></div>
+      <div id="profile-criteria" class="criteria-box"></div>
+      <div class="buy-sell-note"><strong>거래량 지표 안내</strong><p>상승일 거래량 비중은 일별 종가와 거래량으로 계산합니다. 실제 매수·매도 비율과 외국인·기관 순매수는 점수에 포함하지 않습니다.</p></div>
+      <div class="recommend-row"><div><strong id="recommend-summary">산업 또는 기업을 선택하거나 전체 코스닥에서 추천받으세요.</strong><p>최근 20거래일 자료 기준 · 상위 20종목 · 결과 페이지에서 확인</p></div><button id="recommend-button" class="primary-button" type="button" disabled>추천종목 보기</button></div>
+    </section>
 
-          <label class="field" for="theme-id">
-            <span class="field-label">산업/테마</span>
-            <select id="theme-id" name="theme_id" required>
-              <option value="">산업/테마를 선택하세요</option>
-            </select>
-          </label>
-          </div>
-
-          <div class="criteria-column criteria-column-right">
-          <div class="field">
-            <span id="investment-period-label" class="field-label">투자기간</span>
-            <div id="investment-period-control" class="segmented-control" role="radiogroup" aria-labelledby="investment-period-label"></div>
-          </div>
-          <div class="field">
-            <span id="risk-profile-label" class="field-label">투자성향</span>
-            <div id="risk-profile-control" class="segmented-control risk-segments" role="radiogroup" aria-labelledby="risk-profile-label"></div>
-          </div>
-          </div>
-
-          <p class="catalog-note">예산은 KRX 기준일 종가의 1좌 가격으로 비교합니다. 수수료·세금·장중 가격은 포함하지 않습니다.</p>
-          <button id="submit-button" class="submit-button" type="submit" disabled>
-            ETF 후보 비교하기
-            <span aria-hidden="true">→</span>
-          </button>
-        </form>
-
-        <div id="status-message" class="status-message" role="status" aria-live="polite" hidden></div>
-      </section>
-
-      <section id="results-section" class="results-section" aria-live="polite" hidden>
-        <div id="result-summary" class="result-summary"></div>
-        <div id="candidate-list" class="candidate-list"></div>
-      </section>
-
-      <footer class="page-footer">
-        <span>ETF Lens</span>
-        <span>KRX 정량자료 기반 · 투자 조언이 아닙니다</span>
-      </footer>
-    </main>
-  </body>
+    <div id="status-message" class="status-message" role="status" aria-live="polite" hidden></div>
+    <footer class="page-footer"><span>KOSDAQ Lens <span class="footer-divider">/</span> V1 기업 탐색</span><p>이 결과는 과거 시장 자료의 상대 비교이며 투자 조언·수익 보장이 아닙니다. KRX 데이터는 기준일과 이용조건을 확인해 표시합니다.</p></footer>
+  </main>
+</body>
 </html>

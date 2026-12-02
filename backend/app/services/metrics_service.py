@@ -61,7 +61,7 @@ def calculate_metrics(
         return None
 
     as_of = ordered[-1].base_date
-    required_start = _subtract_years(as_of, period_years(period_id))
+    required_start = expected_start_date or _subtract_years(as_of, period_years(period_id))
     window = [item for item in ordered if required_start <= item.base_date <= as_of]
     if len(window) < 2:
         return None
